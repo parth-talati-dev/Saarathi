@@ -11,6 +11,8 @@ import { Task } from './types';
 import { useState, useRef, useEffect } from 'react';
 import { updateTaskAnswer } from '@/app/actions/progress';
 
+import { CalendarTracker } from './calendar-tracker';
+
 export function TaskList({ tasks }: { tasks: Task[] }) {
     const router = useRouter();
 
@@ -19,9 +21,12 @@ export function TaskList({ tasks }: { tasks: Task[] }) {
             {tasks.length === 0 && (
                 <p className="text-muted-foreground text-sm italic">No specific tasks for this node yet.</p>
             )}
-            {tasks.map((task) => (
-                <TaskItem key={task.id} task={task} />
-            ))}
+            {tasks.map((task) => {
+                if (task.type === 'calendar') {
+                    return <CalendarTracker key={task.id} taskId={task.id} initialData={task.userAnswer} />;
+                }
+                return <TaskItem key={task.id} task={task} />;
+            })}
         </div>
     );
 }
@@ -45,7 +50,11 @@ function TaskItem({ task }: { task: Task }) {
     const handleAnswerSave = () => {
         if (answer !== task.userAnswer) {
             startTransition(async () => {
-                await updateTaskAnswer(task.id, answer, true, task.applicationContextId as number | null);
+                // If answer is empty, explicitly set shouldComplete to false so it unmarks completion
+                // The server action handles unmarking if answer is empty. 
+                // But we must NOT force 'true' if empty.
+                const shouldComplete = answer.trim().length > 0;
+                await updateTaskAnswer(task.id, answer, shouldComplete, task.applicationContextId as number | null);
             });
         }
     };
@@ -166,7 +175,7 @@ function TaskItem({ task }: { task: Task }) {
                     {isPending && <div className="absolute inset-0 bg-background/50 z-10 flex items-center justify-center rounded-md"><Loader2 className="h-4 w-4 animate-spin" /></div>}
                     <textarea
                         id={`task-${task.id}`}
-                        className="flex min-h-[80px] w-full rounded-md border border-input bg-background/50 px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                        className="flex min-h-[40px] w-full rounded-md border border-input bg-background/50 px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
                         placeholder="Write your answer here..."
                         value={answer}
                         onChange={(e) => setAnswer(e.target.value)}
@@ -216,7 +225,28 @@ function TaskItem({ task }: { task: Task }) {
                             htmlFor={`task-${task.id}`}
                             className={`text-sm font-medium leading-normal peer-disabled:cursor-not-allowed peer-disabled:opacity-70 cursor-pointer ${task.isCompleted ? 'text-muted-foreground line-through' : ''}`}
                         >
-                            {task.content}
+                            {(() => {
+                                // Split by markdown link pattern: [label](url)
+                                const parts = task.content.split(/(\[[^\]]+\]\([^)]+\))/g);
+                                return parts.map((part, i) => {
+                                    const match = part.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
+                                    if (match) {
+                                        return (
+                                            <a
+                                                key={i}
+                                                href={match[2]}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                className="text-primary hover:underline"
+                                                onClick={(e) => e.stopPropagation()}
+                                            >
+                                                {match[1]}
+                                            </a>
+                                        );
+                                    }
+                                    return <span key={i}>{part}</span>;
+                                });
+                            })()}
                         </label>
                         {!showDetails && (
                             <button

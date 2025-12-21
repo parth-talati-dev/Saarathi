@@ -38,7 +38,7 @@ export function RoadmapNode({ title, progress, tasks }: RoadmapNodeProps) {
                     }
         `}>
                     <div className="flex justify-between items-center mb-2">
-                        <h3 className="font-semibold text-sm truncate pr-2">{title}</h3>
+                        <h3 className="font-semibold text-sm truncate pr-2">{title.replace(/\[([^\]]+)\]\([^)]+\)/g, '')}</h3>
                         {isCompleted ? (
                             <CheckCircle2 className="h-4 w-4 text-green-400 flex-shrink-0" />
                         ) : (
@@ -68,10 +68,33 @@ export function RoadmapNode({ title, progress, tasks }: RoadmapNodeProps) {
                         animate={{ opacity: 1, scale: 1 }}
                         exit={{ opacity: 0, scale: 0.9 }}
                         onClick={(e) => e.stopPropagation()}
-                        className="w-full max-w-md bg-card border border-white/10 rounded-xl shadow-2xl overflow-hidden max-h-[80vh] flex flex-col text-left"
+                        className="w-full max-w-lg bg-card border border-white/10 rounded-xl shadow-2xl overflow-hidden max-h-[80vh] flex flex-col text-left"
                     >
                         <div className="p-6 border-b border-white/10 flex justify-between items-center">
-                            <h2 className="text-xl font-bold">{title}</h2>
+                            <h2 className="text-xl font-bold flex items-center gap-2">
+                                {(() => {
+                                    // Split by markdown link pattern: [label](url)
+                                    const parts = title.split(/(\[[^\]]+\]\([^)]+\))/g);
+                                    return parts.map((part, i) => {
+                                        const match = part.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
+                                        if (match) {
+                                            return (
+                                                <a
+                                                    key={i}
+                                                    href={match[2]}
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    className="text-primary hover:underline text-base font-normal"
+                                                    onClick={(e) => e.stopPropagation()}
+                                                >
+                                                    {match[1]}
+                                                </a>
+                                            );
+                                        }
+                                        return <span key={i}>{part}</span>;
+                                    });
+                                })()}
+                            </h2>
                             <Button variant="ghost" size="sm" onClick={() => setIsOpen(false)}>✕</Button>
                         </div>
 

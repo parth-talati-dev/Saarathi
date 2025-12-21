@@ -14,7 +14,7 @@ interface NodeProps {
 
 export function RoadmapTree({ nodes }: { nodes: NodeProps[] }) {
     return (
-        <div className="w-full overflow-x-auto p-4">
+        <div className="w-fit max-w-full mx-auto overflow-x-auto p-4 no-scrollbar">
             <div className="flex flex-row items-start min-w-max">
                 {nodes.map((node, index) => (
                     <div key={node.id} className="flex flex-row items-start">

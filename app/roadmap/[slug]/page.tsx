@@ -23,7 +23,8 @@ export default async function RoadmapPage({
     }
 
     // 1. Get Role
-    const role = await db.select().from(roles).where(eq(roles.slug, slug)).get();
+    // 1. Get Role
+    const [role] = await db.select().from(roles).where(eq(roles.slug, slug)).limit(1);
 
     if (!role) {
         notFound();
@@ -33,11 +34,14 @@ export default async function RoadmapPage({
     const allNodes = await db.select().from(roadmapNodes).where(eq(roadmapNodes.roleId, role.id)).orderBy(roadmapNodes.order);
 
     // 3. Get All Tasks for these nodes
-    const allTasks = await db.select().from(tasks).all();
+    // 3. Get All Tasks for these nodes
+    const allTasks = await db.select().from(tasks);
 
     // 4. Get User Progress & Applications
     // Fetch Applications
-    let userApps = await db.select().from(applications).where(eq(applications.userId, session.userId as number)).all();
+    // 4. Get User Progress & Applications
+    // Fetch Applications
+    let userApps = await db.select().from(applications).where(eq(applications.userId, session.userId as number));
 
     // Handle Default App Logic
     let currentAppId: number | null = null;
@@ -66,7 +70,8 @@ export default async function RoadmapPage({
     // We fetch ALL progress for this user? Or just relevant ones?
     // Relevant: Global progress (appId is null) AND Current App progress (appId = currentAppId)
     // Actually, simple query: where userId = ...
-    const progress = await db.select().from(userProgress).where(eq(userProgress.userId, session.userId as number)).all();
+    // Actually, simple query: where userId = ...
+    const progress = await db.select().from(userProgress).where(eq(userProgress.userId, session.userId as number));
 
     // Filter progress based on context
     const getProgressForTask = (taskId: number, isPhase2: boolean) => {
@@ -82,7 +87,8 @@ export default async function RoadmapPage({
     };
 
     // 4.5 Get Task Fields for complex tasks
-    const allTaskFields = await db.select().from(taskFields).orderBy(taskFields.order).all();
+    // 4.5 Get Task Fields for complex tasks
+    const allTaskFields = await db.select().from(taskFields).orderBy(taskFields.order);
 
     // 5. Construct Tree & Calculate Component Progress
     const buildTree = (parentId: number | null, isPhase2Context: boolean): any[] => {
@@ -104,8 +110,9 @@ export default async function RoadmapPage({
 
                 const children = buildTree(node.id, isNodePhase2);
 
-                const totalTasks = nodeTasks.length;
+                const totalTasks = nodeTasks.filter(t => t.type !== 'calendar').length;
                 const completedTasks = nodeTasks.filter(t => {
+                    if (t.type === 'calendar') return false;
                     const p = getProgressForTask(t.id, isNodePhase2);
                     return p?.status === 'completed';
                 }).length;
@@ -163,8 +170,9 @@ export default async function RoadmapPage({
     const rootNodes = buildTree(null, false);
 
     // Split into phases logic
-    const practiceNodes = rootNodes.filter(n => n.order <= 3); // Getting Seen(1), Tech Rounds(2), Story(3)
-    const executeNodes = rootNodes.filter(n => n.order > 3);   // Phone(4), Hiring(5), Tech Code(6), Tech Discuss(7), Behavior(8)
+    const foundationNodes = rootNodes.filter(n => n.order <= 0); // Phase 0: Before We Begin
+    const practiceNodes = rootNodes.filter(n => n.order > 0 && n.order <= 3); // Phase 1: Getting Seen(1), Tech Rounds(2), Story(3)
+    const executeNodes = rootNodes.filter(n => n.order > 3);   // Phase 2: Phone(4), Hiring(5), Tech Code(6), Tech Discuss(7), Behavior(8)
 
     const calculateTotalProgress = (nodes: any[]) => {
         if (nodes.length === 0) return 0;
@@ -174,6 +182,7 @@ export default async function RoadmapPage({
         return Math.round(sum / nodes.length);
     };
 
+    const foundationProgress = calculateTotalProgress(foundationNodes);
     const practiceProgress = calculateTotalProgress(practiceNodes);
     const executeProgress = calculateTotalProgress(executeNodes);
 
@@ -182,6 +191,35 @@ export default async function RoadmapPage({
             <h1 className="text-4xl font-bold mb-12 text-transparent bg-clip-text bg-gradient-to-r from-primary to-accent inline-block">
                 {role.name} Showcase
             </h1>
+
+            {/* Phase 0: Before We Begin (Foundation) */}
+            {foundationNodes.length > 0 && (
+                <section className="mb-10 animate-in fade-in slide-in-from-bottom-4 duration-700">
+                    <div className="flex flex-col items-center mb-6">
+                        <div className="flex items-center gap-4 mb-2">
+                            <h2 className="text-2xl font-bold text-foreground">Before We Begin</h2>
+                            <span className={`px-3 py-1 rounded-full text-sm font-semibold border ${foundationProgress === 100 ? 'bg-green-500/10 text-green-500 border-green-500/20' : 'bg-muted/50 text-muted-foreground border-border'}`}>
+                                {foundationProgress === 100 ? 'Ready to Start' : `${foundationProgress}% Prepared`}
+                            </span>
+                        </div>
+
+                        {/* Smaller, subtler progress bar for Foundation */}
+                        <div className="w-full max-w-sm h-1.5 bg-secondary rounded-full overflow-hidden opacity-80">
+                            <div
+                                className="h-full bg-foreground/70 transition-all duration-1000 ease-out"
+                                style={{ width: `${foundationProgress}%` }}
+                            />
+                        </div>
+                    </div>
+
+                    <div className="flex justify-center scroll-smooth px-4">
+                        <RoadmapTree nodes={foundationNodes} />
+                    </div>
+
+                    {/* Divider */}
+                    <div className="w-full max-w-sm mx-auto h-px bg-gradient-to-r from-transparent via-border to-transparent my-8" />
+                </section>
+            )}
 
             {/* Phase 1: Practice / Build */}
             <section className="mb-4">

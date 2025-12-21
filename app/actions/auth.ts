@@ -44,7 +44,7 @@ export async function signup(prevState: FormState, formData: FormData) {
     const { email, password, name } = validatedFields.data;
 
     // Check if user exists
-    const existingUser = await db.select().from(users).where(eq(users.email, email)).get();
+    const [existingUser] = await db.select().from(users).where(eq(users.email, email)).limit(1);
     if (existingUser) {
         return {
             errors: {
@@ -88,7 +88,7 @@ export async function login(prevState: FormState, formData: FormData) {
 
     const { email, password } = validatedFields.data;
 
-    const user = await db.select().from(users).where(eq(users.email, email)).get();
+    const [user] = await db.select().from(users).where(eq(users.email, email)).limit(1);
     if (!user) {
         return {
             message: 'Invalid email or password',

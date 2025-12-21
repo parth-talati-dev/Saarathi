@@ -13,7 +13,7 @@ export default async function DashboardPage() {
         redirect('/login');
     }
 
-    const allRoles = await db.select().from(roles).all();
+    const allRoles = await db.select().from(roles);
 
     return (
         <div className="container mx-auto py-10 px-4">

@@ -1,15 +1,24 @@
-
-import { drizzle } from 'drizzle-orm/libsql';
-import { createClient } from '@libsql/client';
+import { drizzle as drizzleVercel, VercelPgDatabase } from 'drizzle-orm/vercel-postgres';
+import { drizzle as drizzlePg, PostgresJsDatabase } from 'drizzle-orm/postgres-js';
+import { sql } from '@vercel/postgres';
 import * as schema from './schema';
+import postgres from 'postgres';
 
-// Use environment variable or default to local file for development
-const url = process.env.DATABASE_URL || 'file:sqlite.db';
-const authToken = process.env.TURSO_AUTH_TOKEN;
+// If we are in development and have a direct connection string, use 'postgres' client
+// If we are in production or using Vercel storage, use '@vercel/postgres'
 
-const client = createClient({
-    url,
-    authToken,
-});
+let db: VercelPgDatabase<typeof schema> | PostgresJsDatabase<typeof schema>;
 
-export const db = drizzle(client, { schema });
+if (process.env.NODE_ENV === 'development') {
+    const connectionString = process.env.POSTGRES_URL;
+    if (!connectionString) {
+        throw new Error('POSTGRES_URL is not defined in .env');
+    }
+    const client = postgres(connectionString);
+    db = drizzlePg(client, { schema });
+} else {
+    // Production / Vercel
+    db = drizzleVercel(sql, { schema });
+}
+
+export { db };

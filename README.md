@@ -20,6 +20,23 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## Database
+
+This project uses **Postgres**.
+- **Production**: Vercel Postgres (via `@vercel/postgres` driver).
+- **Local**: Standard Postgres (via `postgres` driver). Ensure `POSTGRES_URL` is set in `.env.local`.
+
+### Clone Production to Local
+To replicate production data locally:
+1.  **Pull connection details**: `npx vercel env pull`
+2.  **Create local DB**: `createdb saarathi_local`
+3.  **Dump & Restore**:
+    ```bash
+    pg_dump $VERCEL_POSTGRES_URL --no-owner --no-acl --clean > dump.sql
+    psql -d saarathi_local < dump.sql
+    ```
+4.  **Update Config**: Set `POSTGRES_URL="postgres://localhost:5432/saarathi_local"` in `.env.local`.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:

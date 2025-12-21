@@ -97,7 +97,7 @@ export async function updateTaskAnswer(taskId: number, answer: string, shouldCom
     } else {
         if (!shouldComplete && existing?.status === 'completed') {
             await db.update(userProgress)
-                .set({ answer: null })
+                .set({ answer: null, status: 'in_progress' })
                 .where(eq(userProgress.id, existing.id));
         } else {
             if (existing) {
@@ -139,10 +139,10 @@ export async function deleteApplication(applicationId: number) {
     }
     const userId = session.userId as number;
 
-    const app = await db.select().from(applications).where(and(
+    const [app] = await db.select().from(applications).where(and(
         eq(applications.id, applicationId),
         eq(applications.userId, userId)
-    )).get();
+    )).limit(1);
 
     if (!app) {
         throw new Error('Application not found');
