@@ -58,6 +58,7 @@ export const userProgress = pgTable('user_progress', {
     completedAt: timestamp('completed_at').notNull(),
     status: text('status').default('completed'), // 'completed', 'skipped'
     answer: text('answer'), // User's answer for text tasks (or JSON for complex)
+    metadata: text('metadata'), // JSON string for internal task state (e.g. assigned projects)
 });
 
 // Relations

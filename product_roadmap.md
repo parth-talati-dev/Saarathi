@@ -59,6 +59,18 @@ This document outlines high-impact action items to transition Saarathi from a "p
 8.  **Resume "Roast" AI:**
     *   Integrate a simple LLM feature where they upload a resume and it checks for "SDET Keywords" missing (e.g., "Selenium", "CI/CD", "PyTest").
 
+## 💎 Feature Tiers (Freemium vs Premium Strategy)
+
+| Feature | Free (Basic) | Premium (Pro) | Why? |
+| :--- | :--- | :--- | :--- |
+| **Active Roadmaps** | **1 Active Roadmap** | **Unlimited** | Covers your "Add 2nd Company" idea. Users can focus on one goal, but power users applying to 5 companies need organization. |
+| **Progress History** | Current Attempt Only | **Archive & Restart** | Covers your "Reset Progress" idea. Don't just delete; allow them to *save* their run and start fresh (e.g., "Meta Sprint 1" vs "Meta Sprint 2"). |
+| **Question Notes** | Local / Temporary | **Cloud Sync & Rich Text** | Serious preppers take notes. Locking this makes them upgrade to keep their study guide safe. |
+| **Mock Interviews** | None | **AI Mock (Credits)** | High value, high cost. Perfect for premium. |
+| **Daily Streak** | Standard | **Streak Repair** | Gamification. Duolingo charges for this. |
+
+---
+
 ---
 
 ## 📉 Metrics to Watch (KPIs)

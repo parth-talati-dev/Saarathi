@@ -101,7 +101,6 @@ async function main() {
 
     const linkedInNode = await ensureNode(sdetRole.id, 'LinkedIn [Read Guide](https://www.reddit.com/r/linkedin/comments/1kfz26j/how_do_i_make_my_linkedin_look_amazing_seems_like/)', 1, undefined, gettingSeen.id);
     await ensureTasks(linkedInNode.id, [
-        // { content: 'LinkedIn Guide: [Read Guide](https://www.reddit.com/r/linkedin/comments/1kfz26j/how_do_i_make_my_linkedin_look_amazing_seems_like/)' },
         { content: 'Update headlines to have highlights' },
         { content: 'Use InMail feature' },
         { content: 'Add 20 new connections everyday' },
@@ -109,7 +108,7 @@ async function main() {
 
     const portfolioNode = await ensureNode(sdetRole.id, 'Building Portfolios (Optional)', 2, undefined, gettingSeen.id);
     await ensureTasks(portfolioNode.id, [
-        { content: 'Open-Source contribution' },
+        { content: 'Open-Source contribution: [Read Guide](https://www.freecodecamp.org/news/how-to-contribute-to-open-source-projects-beginners-guide/)' },
         { content: 'LinkedIn Posts about your learnings' },
     ]);
 
@@ -118,15 +117,15 @@ async function main() {
 
     const dsaNode = await ensureNode(sdetRole.id, 'Data Structures & Algorithms', 1, undefined, techRounds.id);
     await ensureTasks(dsaNode.id, [
-        { content: 'Strings, Lists, LinkedLists, HashMaps, Stack, Queue' },
-        { content: 'NeetCode Blind 150' },
-        { content: '12 Interview Patterns (AlgoMonster or Educative)' },
+        { content: 'Strings, Lists, LinkedLists, HashMaps, Stack, Queue: [Beginner Course](https://neetcode.io/courses/dsa-for-beginners/0)' },
+        { content: 'NeetCode Blind 150: [Practice List](https://neetcode.io/practice/practice/neetcode150)' },
+        { content: '12 Interview Patterns (AlgoMonster or Educative): [View Patterns](https://algo.monster/problems/stats)' },
     ]);
 
     const projectsNode = await ensureNode(sdetRole.id, 'Projects', 2, undefined, techRounds.id);
     await ensureTasks(projectsNode.id, [
-        { content: '1 Project from scratch using Playwright (language of choice)' },
-        { content: '1 Project of API Test suite (PyTest, Python)' },
+        { content: 'Implement 1 project from scratch' },
+        { content: 'Implement 1 API Test Suite project' },
         { content: 'Practice architecture designs of resume projects on drawing board' },
     ]);
 

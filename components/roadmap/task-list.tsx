@@ -171,6 +171,28 @@ function TaskItem({ task }: { task: Task }) {
                 <Label htmlFor={`task-${task.id}`} className={`font-medium ${task.isCompleted ? 'text-green-400' : ''}`}>
                     {task.content} {task.isCompleted && '(Completed)'}
                 </Label>
+
+                {/* Render Assigned Project as a sub-item if this is the target task */}
+                {(() => {
+                    let projectMetadata = null;
+                    if (task.metadata) {
+                        try {
+                            const parsed = JSON.parse(task.metadata);
+                            if (parsed.assignedProject) {
+                                projectMetadata = parsed.assignedProject;
+                            }
+                        } catch (e) { }
+                    }
+
+                    if (projectMetadata && (task.content.includes('project from scratch'))) {
+                        return (
+                            <div className="block mt-1 ml-0.5 text-sm font-normal text-primary">
+                                Project: <a href={projectMetadata.link} target="_blank" rel="noopener noreferrer" className="hover:underline z-20 relative">{projectMetadata.title}</a>
+                            </div>
+                        );
+                    }
+                    return null;
+                })()}
                 <div className="relative">
                     {isPending && <div className="absolute inset-0 bg-background/50 z-10 flex items-center justify-center rounded-md"><Loader2 className="h-4 w-4 animate-spin" /></div>}
                     <textarea
@@ -257,6 +279,28 @@ function TaskItem({ task }: { task: Task }) {
                             </button>
                         )}
                     </div>
+
+                    {/* Render Assigned Project as a sub-item if this is the target task */}
+                    {(() => {
+                        let projectMetadata = null;
+                        if (task.metadata) {
+                            try {
+                                const parsed = JSON.parse(task.metadata);
+                                if (parsed.assignedProject) {
+                                    projectMetadata = parsed.assignedProject;
+                                }
+                            } catch (e) { }
+                        }
+
+                        if (projectMetadata && (task.content.includes('project from scratch') || task.content.includes('API Test Suite'))) {
+                            return (
+                                <div className="block mt-1 ml-0.5 text-sm font-normal text-primary">
+                                    Project: <a href={projectMetadata.link} target="_blank" rel="noopener noreferrer" className="hover:underline z-20 relative">{projectMetadata.title}</a>
+                                </div>
+                            );
+                        }
+                        return null;
+                    })()}
 
                     {showDetails && (
                         <div className="mt-2 relative">

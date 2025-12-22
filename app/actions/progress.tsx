@@ -116,6 +116,40 @@ export async function updateTaskAnswer(taskId: number, answer: string, shouldCom
     revalidatePath('/roadmap/[slug]');
 }
 
+export async function updateTaskMetadata(taskId: number, metadata: string, applicationId: number | null = null) {
+    const session = await getSession();
+    if (!session || !session.userId) {
+        throw new Error('Unauthorized');
+    }
+    const userId = session.userId as number;
+
+    const existing = await db.query.userProgress.findFirst({
+        where: (progress, { eq, and, isNull }) => and(
+            eq(progress.userId, userId),
+            eq(progress.taskId, taskId),
+            applicationId ? eq(progress.applicationId, applicationId) : isNull(progress.applicationId)
+        )
+    });
+
+    if (existing) {
+        await db.update(userProgress).set({
+            metadata: metadata,
+        }).where(eq(userProgress.id, existing.id));
+    } else {
+        await db.insert(userProgress).values({
+            userId,
+            taskId,
+            applicationId: applicationId || null,
+            completedAt: new Date(),
+            status: 'in_progress', // Default to in_progress so it doesn't auto-complete
+            answer: null,
+            metadata: metadata,
+        });
+    }
+
+    revalidatePath('/roadmap/[slug]');
+}
+
 export async function createApplication(name: string) {
     const session = await getSession();
     if (!session || !session.userId) {

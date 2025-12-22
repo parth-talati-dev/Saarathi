@@ -1,9 +1,12 @@
 import Link from "next/link";
+import { createApplication } from '@/app/actions/progress';
+import { getSession } from '@/lib/session';
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/ui/logo";
 import { CheckCircle2, LineChart, Map, Rocket } from "lucide-react";
 
-export default function Home() {
+export default async function Home() {
+  const session = await getSession();
   return (
     <div className="flex flex-col min-h-screen bg-background text-foreground overflow-hidden relative">
       {/* Background Gradients */}
@@ -14,14 +17,24 @@ export default function Home() {
       <header className="container mx-auto px-6 py-6 flex justify-between items-center relative z-10">
         <Logo />
         <div className="flex items-center gap-4">
-          <Link href="/login">
-            <Button variant="ghost" className="text-muted-foreground hover:text-foreground">Log in</Button>
-          </Link>
-          <Link href="/register">
-            <Button className="bg-primary hover:bg-primary/90 text-white shadow-[0_0_15px_rgba(99,102,241,0.5)]">
-              Get Started
-            </Button>
-          </Link>
+          {session ? (
+            <Link href="/dashboard">
+              <Button className="bg-primary hover:bg-primary/90 text-white shadow-[0_0_15px_rgba(99,102,241,0.5)]">
+                Go to Dashboard
+              </Button>
+            </Link>
+          ) : (
+            <>
+              <Link href="/login">
+                <Button variant="ghost" className="text-muted-foreground hover:text-foreground">Log in</Button>
+              </Link>
+              <Link href="/register">
+                <Button className="bg-primary hover:bg-primary/90 text-white shadow-[0_0_15px_rgba(99,102,241,0.5)]">
+                  Get Started
+                </Button>
+              </Link>
+            </>
+          )}
         </div>
       </header>
 

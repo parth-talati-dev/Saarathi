@@ -13,6 +13,7 @@ export interface Task {
     isCompleted: boolean;
     type: 'checkbox' | 'text' | 'complex' | string | null;
     userAnswer?: string | null;
+    metadata?: string | null;
     fields?: TaskField[];
     applicationContextId?: number | null;
 }

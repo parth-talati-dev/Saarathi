@@ -1,11 +1,15 @@
 'use client';
 
-import { useState } from 'react';
-import { motion } from 'framer-motion';
+import { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
+import { motion, AnimatePresence } from 'framer-motion';
 import { CheckCircle2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Task } from './types';
 import { TaskList } from './task-list';
+import { ProjectSelector } from './project-selector';
+import { updateTaskMetadata } from '@/app/actions/progress';
+import { useRouter } from 'next/navigation';
 
 interface RoadmapNodeProps {
     title: string;
@@ -15,10 +19,42 @@ interface RoadmapNodeProps {
 
 export function RoadmapNode({ title, progress, tasks }: RoadmapNodeProps) {
     const [isOpen, setIsOpen] = useState(false);
+    const [mounted, setMounted] = useState(false);
+
+    useEffect(() => {
+        setMounted(true);
+    }, []);
+    // Find the project tasks
+    const scratchTask = tasks.find(t => t.content.includes('project from scratch'));
+    const apiTask = tasks.find(t => t.content.includes('API Test Suite'));
+
+    const router = useRouter(); // Initialize router
+
+    const handleAssignProject = async (pTitle: string, pLink: string, targetKeyword: 'scratch' | 'api') => {
+        const targetTask = targetKeyword === 'scratch' ? scratchTask : apiTask;
+
+        if (!targetTask) {
+            console.error('RoadmapNode: Target task not found for keyword:', targetKeyword);
+            return;
+        }
+
+        const metadata = JSON.stringify({
+            assignedProject: { title: pTitle, link: pLink }
+        });
+
+        // Call server action to update DB
+        await updateTaskMetadata(targetTask.id, metadata, targetTask.applicationContextId);
+
+        // Force refresh to update UI
+        router.refresh();
+    };
 
     // Status Color Logic
     const isCompleted = progress === 100;
     const isStarted = progress > 0;
+
+    // Check if any project is already assigned
+    const isAnyProjectAssigned = scratchTask?.metadata || apiTask?.metadata;
 
     return (
         <>
@@ -58,19 +94,19 @@ export function RoadmapNode({ title, progress, tasks }: RoadmapNodeProps) {
                 </div>
             </motion.div>
 
-            {/* Task Modal (Simple Native Dialog or custom overlay for now to avoid dragging in Radix Dialog just yet, to allow detailed custom styling easily) */}
-            {isOpen && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
+            {/* Task Modal - uses Portal to escape stacking contexts */}
+            {mounted && isOpen && createPortal(
+                <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
                     onClick={() => setIsOpen(false)}
                 >
                     <motion.div
-                        initial={{ opacity: 0, scale: 0.9 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        exit={{ opacity: 0, scale: 0.9 }}
+                        initial={{ opacity: 0, scale: 0.9, y: 20 }}
+                        animate={{ opacity: 1, scale: 1, y: 0 }}
+                        exit={{ opacity: 0, scale: 0.9, y: 20 }}
                         onClick={(e) => e.stopPropagation()}
-                        className="w-full max-w-lg bg-card border border-white/10 rounded-xl shadow-2xl overflow-hidden max-h-[80vh] flex flex-col text-left"
+                        className="w-full max-w-2xl bg-card border border-white/10 rounded-xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col text-left"
                     >
-                        <div className="p-6 border-b border-white/10 flex justify-between items-center">
+                        <div className="p-6 border-b border-white/10 flex justify-between items-center bg-card/50 backdrop-blur-md sticky top-0 z-10">
                             <h2 className="text-xl font-bold flex items-center gap-2">
                                 {(() => {
                                     // Split by markdown link pattern: [label](url)
@@ -95,15 +131,18 @@ export function RoadmapNode({ title, progress, tasks }: RoadmapNodeProps) {
                                     });
                                 })()}
                             </h2>
-                            <Button variant="ghost" size="sm" onClick={() => setIsOpen(false)}>✕</Button>
+                            <Button variant="ghost" size="sm" onClick={() => setIsOpen(false)} className="hover:bg-white/10 transition-colors">✕</Button>
                         </div>
 
-                        <div className="p-6 overflow-y-auto">
+                        <div className="p-6 overflow-y-auto flex-1 custom-scrollbar">
+                            {title === 'Projects' && <ProjectSelector onAssignProject={handleAssignProject} isAnyAssigned={!!isAnyProjectAssigned} />}
                             <TaskList tasks={tasks} />
                         </div>
                     </motion.div>
-                </div>
+                </div>,
+                document.body
             )}
+
         </>
     );
 }

@@ -147,6 +147,7 @@ export default async function RoadmapPage({
                             ...t,
                             isCompleted: userProg?.status === 'completed',
                             userAnswer: userProg?.answer,
+                            metadata: userProg?.metadata,
                             type: t.type || 'checkbox',
                             // We need to pass ApplicationID to TaskItem so it can save correctly!
                             // This is a missing link in Task type/TaskItem.
@@ -189,7 +190,7 @@ export default async function RoadmapPage({
     return (
         <div className="min-h-screen p-8 text-center bg-gradient-to-br from-background via-background to-accent/5">
             <h1 className="text-4xl font-bold mb-12 text-transparent bg-clip-text bg-gradient-to-r from-primary to-accent inline-block">
-                {role.name} Showcase
+                {role.name} Roadmap
             </h1>
 
             {/* Phase 0: Before We Begin (Foundation) */}
@@ -222,7 +223,7 @@ export default async function RoadmapPage({
             )}
 
             {/* Phase 1: Practice / Build */}
-            <section className="mb-4">
+            <section className="mb-4 animate-in fade-in slide-in-from-bottom-4 duration-700 delay-150 fill-mode-forwards">
                 <div className="flex flex-col items-center mb-6">
                     <div className="flex items-center gap-4 mb-2">
                         <h2 className="text-2xl font-bold text-foreground">Phase 1: Practice & Build</h2>
@@ -247,7 +248,7 @@ export default async function RoadmapPage({
             <div className="w-full max-w-4xl mx-auto h-px bg-gradient-to-r from-transparent via-white/10 to-transparent my-6" />
 
             {/* Phase 2: Execute */}
-            <section className="mb-10 opacity-90 hover:opacity-100 transition-opacity">
+            <section className="mb-10 animate-in fade-in slide-in-from-bottom-4 duration-700 delay-300 fill-mode-forwards opacity-90 hover:opacity-100 transition-opacity">
                 <div className="flex flex-col items-center mb-6">
                     <div className="flex items-center gap-4 mb-2">
                         <h2 className="text-2xl font-bold text-foreground">Phase 2: Execute</h2>
